@@ -1,13 +1,149 @@
-# LiftLog
+<div align="center">
 
-Web-App fürs iPhone, um Krafttraining zu tracken: Sätze eintragen, das letzte Training sehen, Gewicht steigern, Pausen
-timen und im Kalender sehen, an welchen Tagen trainiert wurde.
+<img src="docs/banner.svg" alt="LiftLog — Krafttraining, Progression & Ernährung" width="100%" />
 
-**Technik:** React, TypeScript, Vite, Tailwind CSS, Supabase (Postgres und Auth), Bun, Vercel
+<br />
+<br />
 
-## Lokal einrichten
+<a href="https://liftlog-gules-three.vercel.app">
+  <img src="https://img.shields.io/badge/Live%20App%20öffnen-18E0FF?style=for-the-badge&logo=vercel&logoColor=000000" alt="Live App öffnen" />
+</a>
+<a href="https://github.com/JR-45/liftlog/actions/workflows/ci.yml">
+  <img src="https://img.shields.io/github/actions/workflow/status/JR-45/liftlog/ci.yml?branch=main&style=for-the-badge&label=CI%20%26%20pgTAP&logo=githubactions&logoColor=white" alt="CI Status" />
+</a>
+<a href="https://github.com/JR-45/liftlog/issues">
+  <img src="https://img.shields.io/github/issues/JR-45/liftlog?style=for-the-badge&color=0D1117&labelColor=161B22&label=Issues" alt="Offene Issues" />
+</a>
 
-Du brauchst [Bun](https://bun.sh) und [Docker Desktop](https://www.docker.com/products/docker-desktop/). Docker muss laufen.
+<br />
+
+![React 19](https://img.shields.io/badge/React_19-0D1117?style=flat-square&logo=react&logoColor=18E0FF)
+![TypeScript](https://img.shields.io/badge/TypeScript-0D1117?style=flat-square&logo=typescript&logoColor=3178C6)
+![Vite](https://img.shields.io/badge/Vite-0D1117?style=flat-square&logo=vite&logoColor=646CFF)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS_4-0D1117?style=flat-square&logo=tailwindcss&logoColor=38BDF8)
+![Supabase](https://img.shields.io/badge/Supabase_Postgres_%26_Auth-0D1117?style=flat-square&logo=supabase&logoColor=3ECF8E)
+![Bun](https://img.shields.io/badge/Bun-0D1117?style=flat-square&logo=bun&logoColor=FBF0DF)
+![Vitest](https://img.shields.io/badge/Vitest_%2B_pgTAP-0D1117?style=flat-square&logo=vitest&logoColor=6E9F18)
+
+<p>
+  <a href="#features">Features</a> •
+  <a href="#architektur">Architektur</a> •
+  <a href="#schnellstart">Schnellstart</a> •
+  <a href="#befehle">Befehle</a> •
+  <a href="#datenbank--sicherheit">Datenbank &amp; Sicherheit</a> •
+  <a href="#dokumentation">Dokumentation</a> •
+  <a href="#mitarbeiten">Mitarbeiten</a>
+</p>
+
+</div>
+
+---
+
+**LiftLog** ist eine mobile-first **Progressive Web App (PWA)** für iPhone, Tablet und Laptop — gebaut für konzentriertes Krafttraining, messbare Progression und smartes Ernährungstracking ohne überladene Menüs oder Tracking-Werbung.
+
+> [!TIP]
+> **Ruhiges Design, maximale Klarheit:** Dunkel- und Hellmodus automatisch nach System, eine Akzentfarbe (**Ice Cyan `#18E0FF`**), Touch-Flächen ab 44 px, sichere Bildschirmränder (`safe-area-inset`) und Offline-Entwürfe für Sätze im `localStorage`.
+
+---
+
+## Features
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🏋️ Training &amp; Doppelte Progression</h3>
+      <p>
+        Sätze mit Gewicht, <b>Gewichtshilfe</b> (invertierte Progression), Wiederholungen, Sekunden-Halteübungen, Zirkeltraining (<i>Kettlebell Complex</i>) oder Cardio erfassen. Automatische <b>„Geschafft?“</b>-Progression, Trainings-Stoppuhr, Hintergrund-Pausentimer, Wochen-Streak und <b>144 Übungs-Anleitungen</b> mit 2-Phasen-Animationen &amp; Zielmuskeln.
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>📅 2-Minuten-Onboarding &amp; Wochenplanung</h3>
+      <p>
+        Geführtes Onboarding für <b>Gym, Home, Bodyweight &amp; Calisthenics</b> inkl. Mobility- und Cardio-Option. Im Plan-Editor trennt LiftLog sauber zwischen <b>Wochenvorlage</b> und individueller <b>Wochenplanung</b> — Tage lassen sich flexibel verschieben oder als Ruhetag setzen.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🥗 Ernährung, KI-Scanner &amp; Supplemente</h3>
+      <p>
+        Modernes Kalorien-Donut- &amp; Makro-Dashboard mit automatisch aus dem Profil berechneten Zielen und <b>WHO-10%-Zuckerlimit</b>. Mahlzeiten per <b>Google Gemini Fotoanalyse</b>, <b>Barcode-Scanner</b> (ZXing WASM + Open Food Facts) oder <b>Lebensmittelsuche</b> eintragen — plus täglicher Supplement-Tracker mit <b>Einnahme-Streak</b>.
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>⌚ Apple Watch &amp; GPS-Cardio</h3>
+      <p>
+        Tägliche Aktivitätsdaten (aktive Kalorien, Trainingsminuten, Schritte) landen per mitgeliefertem <b>iOS-Kurzbefehl</b> sicher in LiftLog. Outdoor-Ausdauer (Joggen, Radfahren, Wandern) trackt Distanz und Pace direkt über <b>GPS</b>.
+      </p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>📊 Statistik, Körperdaten &amp; Export</h3>
+      <p>
+        Monatskalender mit Markierungen (<i>Krank, Urlaub, Verschoben</i>), Trainingsbilanz-Diagramm, Fortschrittskurven pro Übung, Gewichtsverlauf, <b>PRs &amp; geschätztes 1RM</b>, Körperanalyse (BMI, FFMI, BMR/TDEE, Zielgewicht-Tempo) sowie vollständiger <b>CSV-Export</b>.
+      </p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>🔐 Social (Opt-In) &amp; Zero-Trust-Sicherheit</h3>
+      <p>
+        Profile sind standardmäßig privat und freiwillig sichtbar. Wer möchte, teilt Gym-Tage und Trainingsplan über <b>Folgeanfragen</b>. Alle persönlichen und Gesundheitsdaten liegen strikt in <b>Owner-Only-RLS-Tabellen</b> mit zusammengesetzten Fremdschlüsseln und vollständiger Konto-Löschung.
+      </p>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Architektur
+
+LiftLog trennt reine Geschäftslogik, Datenzugriff und Oberfläche strikt in vier Schichten — ohne eigenen Custom-Backend-Server:
+
+```mermaid
+flowchart LR
+    UI["PWA Frontend\nReact 19 · Tailwind 4\nsrc/features/*/*.tsx"]
+    DOMAIN["Pure Domain Layer\nReine Logik · 37 Vitest-Suites\nsrc/domain/"]
+    API["Feature API Layer\nTypisierter Datenzugriff\nsrc/features/*/api.ts"]
+    SB[("Supabase\nAuth PKCE · Postgres RLS\nRPCs & Edge Functions")]
+    EXT["Externe Dienste\nGoogle Gemini · Open Food Facts\nApple Health Shortcut"]
+
+    UI --> DOMAIN
+    UI --> API
+    API --> SB
+    SB <--> EXT
+```
+
+<details>
+<summary><b>📁 Projektstruktur im Detail anzeigen</b></summary>
+
+<br />
+
+| Pfad | Verantwortung |
+|---|---|
+| `src/domain/` | Reine Geschäftslogik ohne React/Supabase (Progression, Sätze, Körperanalyse, Ernährung, Kalender, Timer, 144 Übungs-Guides) — vollständig getestet mit **Vitest** |
+| `src/features/auth/` | E-Mail/Passwort-Auth mit **PKCE**, E-Mail-Bestätigung, Passwort-Reset und Konto-Löschung |
+| `src/features/onboarding/` | Geführtes 2-Minuten-Onboarding mit Plan-Generator |
+| `src/features/workout/` | Trainingstag, Satzzeilen, Stoppuhr, Pausentimer, GPS-Cardio, Zirkel, Wochenplanung & Übungs-Animationen |
+| `src/features/plan/` | Wochenvorlage & Plan-Editor mit Katalog |
+| `src/features/nutrition/` | Kalorien-/Makro-Dashboard, Gemini-Fotoanalyse, Barcode-Scanner, Lebensmittelsuche & Supplement-Streak |
+| `src/features/stats/` | Trainingskalender, Monatsbilanz, Übungs-Fortschritt, Gewichtsverlauf & CSV-Export |
+| `src/features/profile/` | Athleten-Profil, Avatar, Körperdaten, PRs/1RM & Apple-Watch-Synchronisation |
+| `src/features/social/` | Opt-In-Profile, Mitgliedersuche, Folgeanfragen & geteilte Trainingspläne |
+| `src/lib/` | Supabase-Client (inkl. LAN-URL-Auflösung), gemeinsame UI-Bausteine (`ui.ts`), Icons & generierte DB-Typen |
+| `supabase/migrations/` | Append-only SQL-Migrationen (Owner-RLS, zusammengesetzte FKs, `security invoker`-RPCs) |
+| `supabase/functions/` | Geschützte Deno Edge Functions (`food-scan` für Gemini, `food-search` für Open Food Facts) |
+| `supabase/tests/` | 26 **pgTAP**-Datenbanktests inkl. automatischer RLS-Pflichtprüfung für alle Tabellen |
+| `docs/` | Fach- und Sicherheitsdokumentation sowie PlantUML-Diagramme |
+
+</details>
+
+---
+
+## Schnellstart
+
+Voraussetzungen: [**Bun**](https://bun.sh) und [**Docker Desktop**](https://www.docker.com/products/docker-desktop/) (muss laufen).
+
+### 1. Repository klonen & lokale Datenbank starten
 
 ```bash
 git clone https://github.com/JR-45/liftlog.git
@@ -16,136 +152,135 @@ bun install
 bunx supabase start
 ```
 
-Beim ersten Start lädt `supabase start` einige Minuten lang Docker-Images. Danach läuft eine eigene Test-Datenbank auf
-deinem Rechner, inklusive aller Migrationen. Sie ist komplett von der Online-Datenbank getrennt.
+> [!NOTE]
+> Beim ersten Start lädt `supabase start` die Docker-Images herunter und spielt alle Migrationen in eine komplett isolierte lokale Postgres-Instanz ein.
 
-Lokale Zugangsdaten in die von Git ignorierte Datei `.env.local` schreiben:
+### 2. Lokale Zugangsdaten erzeugen (`.env.local`)
 
 ```bash
 bunx supabase status -o env | sed -n -E 's/^API_URL="?([^"]*)"?$/VITE_SUPABASE_URL=\1/p; s/^PUBLISHABLE_KEY="?([^"]*)"?$/VITE_SUPABASE_PUBLISHABLE_KEY=\1/p' > .env.local
 ```
 
-App starten:
+### 3. App starten (Laptop & Handy im selben WLAN)
 
 ```bash
-bun run dev
+bun run dev --host
 ```
 
-Die App läuft dann auf <http://localhost:5173>.
+| Dienst | Adresse |
+|---|---|
+| **LiftLog App (Laptop)** | <http://localhost:5173> |
+| **LiftLog App (Handy im WLAN)** | Netzwerk-IP aus der Vite-Ausgabe (Supabase-URL passt sich automatisch an) |
+| **Supabase Studio** | <http://localhost:54323> |
+| **Mailpit (lokale Auth-Mails)** | <http://localhost:54324> |
 
-### Test-Konto anlegen
+<details>
+<summary><b>👤 Konto anlegen & Edge Functions lokal testen</b></summary>
 
-Die App hat keine Registrierung. Lege ein lokales Konto in Supabase Studio an:
+<br />
 
-1. Öffne <http://localhost:54323>.
-2. Geh zu **Authentication → Users → Add user → Create new user**.
-3. Gib eine beliebige E-Mail und ein Passwort ein und melde dich damit in der App an.
+- **Registrierung & E-Mail-Bestätigung:** Du kannst dich direkt in der App registrieren; lokale Bestätigungs- und Passwort-Mails landen in **Mailpit** (<http://localhost:54324>).
+- **Schnelles Test-Konto:** Alternativ in **Supabase Studio** (<http://localhost:54323>) unter **Authentication → Users → Add user → Create new user** ein Konto anlegen.
+- **Lebensmittelsuche & Foto-Scanner lokal aktivieren:**
+  ```bash
+  bunx supabase functions serve
+  ```
+  Für die Fotoanalyse zusätzlich `supabase/functions/.env` anhand von `supabase/functions/.env.example` anlegen.
 
-Beim ersten Login öffnet sich die Trainingsplan-Erstellung. Lege Trainingstage mit Übungen, Satzanzahl und optionalen
-Wiederholungs- oder Dauervorgaben an. Der Plan wird im Benutzerkonto gespeichert. Unter **Trainingsplan** kannst du ihn
-später bearbeiten, löschen und neu anlegen. Bisherige Trainingsdaten bleiben dabei erhalten.
+</details>
 
-Die Oberfläche passt sich der Fenstergröße an: Smartphones haben eine Navigation unten, Tablets mehrspaltige Inhalte und
-Notebooks ab 1024 Pixeln eine Seitenleiste.
-Die Darstellung berücksichtigt Bildschirmränder mit Aussparungen, Tastaturbedienung und reduzierte Animationen.
-
-Unter **Trainingsplan** steht oben die Wochenplanung und darunter die **Wochenvorlage**. In der Vorlage tippst du auf einen Wochentag und legst Name und Übungen fest. **Tag speichern** speichert
-den Tag direkt im Konto. Zurück/Weiter und horizontales Wischen wechseln zwischen den Übungen. Eigene Übungen, Erfassung
-und Satzbereiche stehen unter **Mehr Optionen**.
-
-Im Training kommt die Satzanzahl jeder Übung aus dem Trainingsplan. Du änderst sie im Planeditor, nicht während des
-Trainings. Einen gespeicherten Satz nimmst du mit dem Haken zurück, die ganze Übung mit „Übung zurücksetzen“.
-
-In der **Wochenplanung** wählst du eine Kalenderwoche und planst Training und Ruhetage für jeden Tag.
-Neue Wochen übernehmen zunächst die gespeicherte Vorlage. **Woche speichern** speichert nur diese Kalenderwoche.
-In der **Wochenvorlage** öffnet jeder Tagesbutton ein eigenes Popup: Dort erstellst du den Trainingsplan für
-diesen Tag oder machst ihn zum Ruhetag. Farbig markierte Tagesbuttons enthalten eine Einheit. Der Bereich **Training**
-folgt der Wochenplanung: Ein in der Woche verschobener Tag oder Ruhetag erscheint dort genau so. Ohne Änderung gilt
-die Vorlage. Sätze werden nur für heute eingetragen.
+---
 
 ## Befehle
 
-| Befehl | Zweck |
+| Befehl | Beschreibung |
 |---|---|
-| `bun run dev` | App lokal starten |
-| `bun run lint` | Code prüfen |
-| `bun run test` | Unit-Tests |
-| `bun run build` | Typen prüfen und bauen |
-| `bun run test:db` | Datenbank-Tests, die lokale Datenbank muss laufen |
-| `bunx supabase start` / `stop` | Lokale Datenbank starten oder stoppen |
-| `bunx supabase db reset` | Lokale Datenbank leeren und alle Migrationen neu einspielen |
+| `bun run dev` | Vite-Entwicklungsserver starten (`--host` für Handy-Test im WLAN) |
+| `bun run lint` | Code-Qualität mit **Oxlint** prüfen |
+| `bun run test` | Alle Vitest-Unit-Tests in `src/domain/*.test.ts` ausführen |
+| `bun run build` | TypeScript-Check (`tsc -b`) und Production-Build mit Vite |
+| `bun run test:db` | Alle **pgTAP**-Datenbanktests ausführen (lokale Supabase muss laufen) |
+| `bunx supabase start` / `stop` | Lokale Supabase starten oder stoppen |
+| `bunx supabase db reset` | Lokale DB zurücksetzen und alle Migrationen frisch einspielen |
+| `bunx supabase gen types typescript --local > src/lib/database.types.ts` | TypeScript-Datenbanktypen aus dem lokalen Schema neu erzeugen |
 
-## Projektaufbau
+---
 
-| Ordner | Inhalt |
-|---|---|
-| `src/domain/` | Reine Logik ohne React und Datenbank, mit Unit-Tests |
-| `src/features/auth/` | Login |
-| `src/features/workout/` | Training, Sätze, Pausentimer, Datenzugriff in `api.ts` |
-| `src/features/stats/` | Kalender |
-| `src/lib/` | Supabase-Client und generierte Datenbank-Typen |
-| `supabase/migrations/` | Alle Änderungen an der Datenbank |
-| `supabase/tests/` | Datenbank-Tests mit pgTAP |
-| `docs/` | PlantUML-Diagramme, von Hand gepflegt |
+## Datenbank & Sicherheit
 
-## Mitarbeiten
+LiftLog setzt auf ein striktes **Defense-in-Depth**-Datenmodell direkt in Postgres:
 
-Arbeite auf einem eigenen Branch und nicht direkt auf `main`:
+- **Owner-Only RLS überall:** `anon` hat keine Tabellenrechte; jede Tabelle besitzt eine Owner-Policy auf `user_id` (Default `auth.uid()`). `supabase/tests/rls.test.sql` prüft in der CI automatisch, dass keine Tabelle ohne RLS existiert.
+- **Zusammengesetzte Foreign Keys `(id, user_id)`:** Verhindern auf Datenbankebene, dass Zeilen auf Einträge fremder Konten verweisen können.
+- **Lokale Gerätezeit statt UTC-Fallen:** Trainings- und Ernährungstage kommen konsequent als `YYYY-MM-DD` vom Gerät (`localDateString()`).
+- **Keine Gesundheitsdaten im JWT:** Profil-, Körper- und Ernährungsdaten liegen niemals in `auth.users.user_metadata`, sondern ausschließlich in RLS-geschützten Tabellen.
 
-```bash
-git switch main
-git pull
-git switch -c feature/kurzer-name
-# ändern und committen
-git push -u origin feature/kurzer-name
-```
+<details>
+<summary><b>🗺️ Datenbank-Diagramm anzeigen (docs/database.png)</b></summary>
 
-Öffne danach auf GitHub einen Pull Request. Gemergt wird erst, wenn die CI grün ist und jemand anderes kurz drübergeschaut
-hat.
+<br />
 
-### CI
+<img src="docs/database.png" alt="LiftLog Datenbank-Schema" width="100%" />
 
-Bei jedem Pull Request und jedem Push auf `main` laufen automatisch Lint, Unit-Tests, Build, alle Migrationen und die
-Datenbank-Tests. Die CI nutzt eine eigene Test-Datenbank und kommt nicht an die Online-Datenbank.
+Quell-Diagramme: [`docs/database.puml`](docs/database.puml) · [`docs/code-dependencies.puml`](docs/code-dependencies.puml)
 
-- **Scheitert „Pakete installieren“:** Das ist oft nur ein Download-Problem. Starte den Lauf mit **Re-run failed jobs**
-  neu.
-- **Scheitert ein anderer Schritt:** Dann liegt es wahrscheinlich an der Änderung. Der fehlgeschlagene Schritt nennt die
-  Ursache.
+</details>
 
-### Datenbank ändern
+<details>
+<summary><b>🧬 Neue Migration anlegen & Secrets-Regeln</b></summary>
 
-1. Neue Migration anlegen, und bereits gemergte Migrationen nie nachträglich ändern:
+<br />
+
+1. Neue Migration erstellen (bereits gemergte Migrationen **nie** nachträglich ändern):
    ```bash
    bunx supabase migration new kurzer_name
    ```
-2. SQL schreiben, lokal einspielen und Tests in `supabase/tests/` ergänzen:
+2. SQL schreiben, lokal testen und pgTAP-Tests unter `supabase/tests/` ergänzen:
    ```bash
    bunx supabase db reset
    bun run test:db
    ```
-3. Typen neu erzeugen und mitcommitten. Die CI schlägt sonst fehl:
+3. Typen neu generieren und mitcommitten (**CI schlägt fehl**, falls `src/lib/database.types.ts` abweicht):
    ```bash
    bunx supabase gen types typescript --local > src/lib/database.types.ts
    ```
-4. Im Pull Request deutlich schreiben, dass eine Migration dabei ist.
+4. Im Pull Request klar kennzeichnen, dass eine Migration enthalten ist.
 
-Neue Tabellen brauchen Row Level Security und eine Policy auf `user_id`, so wie die bestehenden Tabellen. Verweise auf
-andere Tabellen laufen über zusammengesetzte Foreign Keys mit `user_id`.
+> [!IMPORTANT]
+> **Online-Migrationen:** Nur der Projekt-Owner spielt neue Migrationen vor dem Merge per `bunx supabase db push --remote` ein und setzt anschließend das Label `migration-online`, damit der Check „Migration online eingespielt“ grün wird.
 
-**Online einspielen darf nur der Projekt-Owner, und zwar vor dem Merge.** Sonst fragt die neue App nach Spalten, die es
-online noch nicht gibt.
+> [!CAUTION]
+> **Secrets niemals committen:** `.env.local` und `supabase/functions/.env` werden von Git ignoriert. In `VITE_`-Variablen darf ausschließlich der öffentliche `sb_publishable_`-Key stehen — der `sb_secret_`- bzw. `service_role`-Key gehört niemals in Client-Code, Vorlagen oder Chats.
 
-### Secrets
+</details>
 
-- Nichts Geheimes committen. `.env.local` wird von Git ignoriert.
-- Alles mit `VITE_` landet öffentlich im Browser. Dort gehört nur der `sb_publishable_`-Key hin.
-- Der `sb_secret_`- bzw. `service_role`-Key gehört nie in den Code, in eine `VITE_`-Variable oder in einen Chat.
+---
 
-## Gemini-Foodscanner
+## Dokumentation
 
-Der Tab „Ernährung“ bietet Eintragen per Foto, Barcode (Open Food Facts) oder von Hand, Fotoanalyse, korrigierbare Lebensmittel und Portionen, ein privates Ernährungstagebuch sowie Tagesziele für Kalorien, Protein, Kohlenhydrate, Fett und Ballaststoffe. Alle Fotoangaben sind Schätzungen. Gemini-Zugangsdaten liegen ausschließlich in einer Supabase Edge Function.
+| Dokument | Thema |
+|---|---|
+| [`docs/food-scanner.md`](docs/food-scanner.md) | Gemini-Foodscanner, Einwilligung, Edge Function & Datenmodell |
+| [`docs/manual-food-search.md`](docs/manual-food-search.md) | Lebensmittelsuche (Open Food Facts) & Caching |
+| [`docs/weekly-planning.md`](docs/weekly-planning.md) | Wochenvorlage vs. individuelle Wochenplanung |
+| [`docs/profile-followers.md`](docs/profile-followers.md) | Soziale Profile, Follower-System & Planfreigabe |
+| [`docs/account-privacy.md`](docs/account-privacy.md) | Privatsphäre-Modell, Folgeanfragen & Datenschutz |
+| [`docs/bildquellen.md`](docs/bildquellen.md) | Nachweise für Onboarding- und App-Bilder |
 
-Oben stehen die Tagesziele mit dem, was noch offen ist. Sie werden aus dem Profil berechnet (Kalorien und Protein aus der Körperanalyse, Fett 25 % der Kalorien, Kohlenhydrate der Rest, Ballaststoffe 14 g je 1000 kcal) und ändern sich mit, bis man eigene Ziele speichert. Darunter lassen sich Supplemente und Vitamine pro Tag abhaken (Tabellen `supplements` und `supplement_intakes`). Erreichte Ziele und vollständig abgehakte Supplemente bekommen den DONE-Stempel.
+---
 
-Einrichtung, Datenmodell und Prüfungen: [Foodscanner-Dokumentation](docs/food-scanner.md).
+## Mitarbeiten
+
+`main` ist geschützt — Änderungen kommen ausschließlich über einen eigenen Branch und einen Pull Request mit grüner CI rein:
+
+```bash
+git switch main
+git pull --rebase
+git switch -c feature/kurzer-name
+# Änderungen umsetzen, testen & mit englischem Conventional Commit committen
+git push -u origin feature/kurzer-name
+```
+
+- **Sprache:** UI-Texte, Code- und SQL-Kommentare auf **Deutsch**; Commit-Messages als englische **Conventional Commits** (`feat(workout): …`, `fix(nutrition): …`, `docs: …`).
+- **CI-Pipeline:** Jeder PR prüft automatisch **Oxlint**, **Vitest**, **TypeScript/Vite-Build**, **Schema-Typen**, **Migration-Check** und alle **pgTAP-Datenbanktests** gegen eine frische Test-Datenbank.
+  - *Hinweis:* Scheitert einmalig der Schritt „Pakete installieren“ durch einen Download-Aussetzer, reicht **Re-run failed jobs**.
