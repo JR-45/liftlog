@@ -18,6 +18,24 @@ export function durationUnitForTarget(seconds: number | null): DurationUnit {
   return seconds === null || seconds >= 120 ? 'minutes' : 'seconds'
 }
 
+/** Einheit für Dauer-Eingaben im Plan-Editor: ab 2 Minuten in h/min, darunter in Sekunden. */
+export function planDurationUnit(minSeconds: number | null, maxSeconds: number | null): DurationUnit {
+  return durationUnitForTarget(minSeconds ?? maxSeconds)
+}
+
+/** Passt bestehende Sekunden-Vorgaben beim Wechsel auf Minuten auf volle Minuten (ab 1 Min.) an. */
+export function normalizeDurationForUnit(
+  minSeconds: number | null,
+  maxSeconds: number | null,
+  unit: DurationUnit,
+): { duration_min: number | null; duration_max: number | null } {
+  if (unit === 'seconds') return { duration_min: minSeconds, duration_max: maxSeconds }
+  const snap = (value: number | null) => (value === null ? null : Math.min(86_400, Math.max(60, Math.round(value / 60) * 60)))
+  const min = snap(minSeconds)
+  const max = snap(maxSeconds)
+  return { duration_min: min, duration_max: min !== null && max !== null ? Math.max(min, max) : max }
+}
+
 export function isCardioExercise(name: string): boolean {
   return EXERCISE_CATALOG.some(item => item.name === name && item.group === 'Cardio & Ausdauer')
 }

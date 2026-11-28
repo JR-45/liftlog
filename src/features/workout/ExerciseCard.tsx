@@ -562,7 +562,7 @@ export function ExerciseCard(props: Props) {
       {isCircuit ? null : <div className="mt-3.5 flex gap-1 px-1 text-center text-[11px] font-semibold uppercase tracking-wider text-muted" aria-hidden="true">
         {!cardio && <span className="w-4 shrink-0" />}
         {exercise.tracking_type === 'duration' ? (
-          <><span className="flex-1">h / min</span>{cardio && <span className="flex-1">Strecke</span>}</>
+          <><span className="flex-1">{unit === 'seconds' ? 'Sek.' : 'h / min'}</span>{cardio && <span className="flex-1">Strecke</span>}</>
         ) : (
           <>
             {weighted && <span className="flex-1">{assisted ? 'Hilfe (kg)' : 'kg'}</span>}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatPace, formatSpeed, exerciseDefaults, durationUnitForTarget, supportsGps } from './cardio'
+import { formatPace, formatSpeed, exerciseDefaults, durationUnitForTarget, normalizeDurationForUnit, planDurationUnit, supportsGps } from './cardio'
 import { parseSetDraft, formatPerformance } from './sets'
 import { EXERCISE_CATALOG } from './exerciseCatalog'
 import { buildCsv } from './export'
@@ -53,5 +53,22 @@ describe('Cardio und Calisthenics', () => {
     expect(exerciseDefaults('Plank', 'duration')).toMatchObject({ sets_min: 3, duration_min: 30 })
     expect(durationUnitForTarget(1200)).toBe('minutes')
     expect(durationUnitForTarget(30)).toBe('seconds')
+  })
+  it('ermittelt die Plan-Einheit für Halteübungen in Sekunden und rechnet sauber um', () => {
+    expect(planDurationUnit(30, 60)).toBe('seconds')
+    expect(planDurationUnit(null, 45)).toBe('seconds')
+    expect(planDurationUnit(600, 600)).toBe('minutes')
+    expect(planDurationUnit(null, null)).toBe('minutes')
+    expect(normalizeDurationForUnit(30, 45, 'minutes')).toEqual({ duration_min: 60, duration_max: 60 })
+    expect(normalizeDurationForUnit(90, 150, 'minutes')).toEqual({ duration_min: 120, duration_max: 180 })
+    expect(normalizeDurationForUnit(null, null, 'minutes')).toEqual({ duration_min: null, duration_max: null })
+    expect(normalizeDurationForUnit(600, 600, 'seconds')).toEqual({ duration_min: 600, duration_max: 600 })
+    expect(parseSetDraft({ weight: '', reps: '', duration: '45' }, 'duration', 'seconds')).toEqual({
+      kind: 'ok', values: { weight_kg: null, reps: null, duration_seconds: 45, is_assisted: false },
+    })
+    expect(parseSetDraft({ weight: '', reps: '', duration: '15' }, 'duration', 'seconds')).toEqual({
+      kind: 'ok', values: { weight_kg: null, reps: null, duration_seconds: 15, is_assisted: false },
+    })
+    expect(parseSetDraft({ weight: '', reps: '', duration: '0' }, 'duration', 'seconds').kind).toBe('invalid')
   })
 })

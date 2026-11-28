@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { formatRange } from '../../domain/sets'
 import { circuitSteps, circuitTarget, formatStepTarget } from '../../domain/circuit'
-import { isCardioExercise } from '../../domain/cardio'
+import { durationUnitForTarget, isCardioExercise } from '../../domain/cardio'
 import { findExerciseGuide } from '../../domain/exerciseGuides'
 import { ChevronRightIcon, PlayIcon } from '../../lib/icons'
 import { loadDay, type PlanEntry } from './api'
@@ -15,9 +15,11 @@ function target(entry: PlanEntry): string {
   const sets = formatRange(entry.sets_min, entry.sets_max)
   if (entry.steps?.length) return circuitTarget(sets, entry.steps.length)
   const reps = formatRange(entry.reps_min, entry.reps_max)
-  const duration = formatRange(entry.duration_min, entry.duration_max)
   if (reps) return `${sets}${entry.sets_min !== entry.sets_max ? ' Runden' : ''} × ${reps}`
-  return duration ? `${sets} × ${duration} Sek.` : 'Dauer frei'
+  const unit = durationUnitForTarget(entry.duration_min)
+  const divisor = unit === 'minutes' ? 60 : 1
+  const duration = formatRange(entry.duration_min === null ? null : entry.duration_min / divisor, entry.duration_max === null ? null : entry.duration_max / divisor)
+  return duration ? `${sets} × ${duration} ${unit === 'minutes' ? 'Min.' : 'Sek.'}` : 'Dauer frei'
 }
 
 /** Zeigt einen anderen Trainingstag nur an. Hier wird nichts gespeichert. */
