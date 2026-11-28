@@ -1,8 +1,8 @@
 import { TimeWheelInput } from '../../components/TimeWheelInput'
 import { useEffect, useRef, useState } from 'react'
 import { EXERCISE_CATALOG, findExercises } from '../../domain/exerciseCatalog'
-import { exerciseDefaults, isCardioExercise } from '../../domain/cardio'
-import type { TrackingType } from '../../domain/sets'
+import { exerciseDefaults, isCardioExercise, normalizeDurationForUnit, planDurationUnit } from '../../domain/cardio'
+import type { DurationUnit, TrackingType } from '../../domain/sets'
 import type { PlanExerciseDraft } from '../../domain/trainingPlan'
 import type { CircuitStep } from '../../domain/circuit'
 import { newExercise } from './api'
@@ -36,6 +36,8 @@ export function ExercisePages({ exercises, onChange, reveal }: {
   const [page, setPage] = useState(0)
   const [lastReveal, setLastReveal] = useState(reveal)
   const [showMore, setShowMore] = useState(false)
+  // Hält die gewählte Dauer-Einheit je Übungsseite stabil, auch wenn die Felder kurz geleert werden.
+  const [durationUnits, setDurationUnits] = useState<Record<string, DurationUnit>>({})
   const heading = useRef<HTMLHeadingElement>(null)
   const touchStart = useRef<{ x: number; y: number } | null>(null)
   const index = Math.min(page, exercises.length - 1)
@@ -45,6 +47,7 @@ export function ExercisePages({ exercises, onChange, reveal }: {
   const inCatalog = available.some((item) => item.name === exercise.name)
   const isDuration = exercise.tracking_type === 'duration'
   const cardio = isDuration && isCardioExercise(exercise.name)
+  const durationUnit: DurationUnit = durationUnits[exercise.slotId] ?? planDurationUnit(exercise.duration_min, exercise.duration_max)
   // Ein Zirkel bleibt ein Zirkel, auch während noch keine Bewegung eingetragen ist.
   const isCircuit = exercise.steps !== undefined
   const steps = exercise.steps ?? []
@@ -69,6 +72,20 @@ export function ExercisePages({ exercises, onChange, reveal }: {
     onChange(updateExerciseSlot(exercises, exercise.slotId, changes))
   }
 
+  function clearSlotUnit() {
+    setDurationUnits((current) => {
+      if (!(exercise.slotId in current)) return current
+      const next = { ...current }
+      delete next[exercise.slotId]
+      return next
+    })
+  }
+
+  function switchDurationUnit(nextUnit: DurationUnit) {
+    setDurationUnits((current) => ({ ...current, [exercise.slotId]: nextUnit }))
+    update(normalizeDurationForUnit(exercise.duration_min, exercise.duration_max, nextUnit))
+  }
+
   function selectExercise(value: string) {
     if (value === CUSTOM) {
       update({ name: '' })
@@ -76,9 +93,12 @@ export function ExercisePages({ exercises, onChange, reveal }: {
       return
     }
     const selected = available.find((item) => item.name === value)
-    if (selected) update({ name: selected.name, muscleGroup: selected.group, ...exerciseDefaults(selected.name, selected.tracking_type),
-      ...(!cardio && !isCardioExercise(selected.name) ? { sets_min: exercise.sets_min, sets_max: exercise.sets_max } : {}),
-    })
+    if (selected) {
+      clearSlotUnit()
+      update({ name: selected.name, muscleGroup: selected.group, ...exerciseDefaults(selected.name, selected.tracking_type),
+        ...(!cardio && !isCardioExercise(selected.name) ? { sets_min: exercise.sets_min, sets_max: exercise.sets_max } : {}),
+      })
+    }
   }
 
   function updateStep(position: number, changes: Partial<CircuitStep>) {
@@ -157,6 +177,14 @@ export function ExercisePages({ exercises, onChange, reveal }: {
         </label>
         </>}
 
+        {!cardio && isDuration && <div className="grid grid-cols-2 gap-1 rounded-xl bg-control p-1" role="group" aria-label="Einheit der Dauer">
+          {(['seconds', 'minutes'] as const).map((unit) => <button key={unit} type="button" aria-pressed={durationUnit === unit}
+            className={`min-h-10 rounded-lg text-sm font-semibold transition-colors ${durationUnit === unit ? 'bg-surface text-foreground shadow-sm' : 'text-muted hover:text-foreground'}`}
+            onClick={() => switchDurationUnit(unit)}>
+            {unit === 'seconds' ? 'Sekunden' : 'Minuten'}
+          </button>)}
+        </div>}
+
         <div className="flex items-end gap-2">
           {!cardio && <label className={`${LABEL} w-20 shrink-0`}>{isCircuit ? 'Runden' : 'Sätze'}
             <input className={`${INPUT} text-center tabular-nums`} type="number" inputMode="numeric" min="1" max="100" step="1" value={exercise.sets_max || ''}
@@ -165,15 +193,37 @@ export function ExercisePages({ exercises, onChange, reveal }: {
           {cardio ? <label className={`${LABEL} min-w-0 flex-1`}>Dauer
             <TimeWheelInput className={`${INPUT} text-center tabular-nums`} valueSeconds={exercise.duration_min ?? exercise.duration_max}
               onSecondsChange={seconds => update({ duration_min: seconds, duration_max: seconds })} />
-          </label> : isDuration ? <>
+          </label> : isDuration && durationUnit === 'seconds' ? <>
+            <label className={`${LABEL} min-w-0 flex-1`}>Sek. von
+              <input className={`${INPUT} text-center tabular-nums`} type="number" inputMode="numeric" min="1" max="86400" step="1" value={exercise.duration_min ?? ''}
+                onChange={(event) => {
+                  setDurationUnits((current) => ({ ...current, [exercise.slotId]: 'seconds' }))
+                  update({ duration_min: numberOrNull(event.target.value) })
+                }} />
+            </label>
+            <span className="pb-3 text-muted" aria-hidden="true">–</span>
+            <label className={`${LABEL} min-w-0 flex-1`}>bis
+              <input className={`${INPUT} text-center tabular-nums`} type="number" inputMode="numeric" min="1" max="86400" step="1" value={exercise.duration_max ?? ''}
+                onChange={(event) => {
+                  setDurationUnits((current) => ({ ...current, [exercise.slotId]: 'seconds' }))
+                  update({ duration_max: numberOrNull(event.target.value) })
+                }} />
+            </label>
+          </> : isDuration ? <>
             <label className={`${LABEL} min-w-0 flex-1`}>Dauer von (optional)
               <TimeWheelInput className={`${INPUT} text-center tabular-nums`} valueSeconds={exercise.duration_min}
-                onSecondsChange={seconds => update({ duration_min: seconds })} />
+                onSecondsChange={seconds => {
+                  setDurationUnits((current) => ({ ...current, [exercise.slotId]: 'minutes' }))
+                  update({ duration_min: seconds })
+                }} />
             </label>
             <span className="pb-3 text-muted" aria-hidden="true">–</span>
             <label className={`${LABEL} min-w-0 flex-1`}>bis
               <TimeWheelInput className={`${INPUT} text-center tabular-nums`} valueSeconds={exercise.duration_max}
-                onSecondsChange={seconds => update({ duration_max: seconds })} />
+                onSecondsChange={seconds => {
+                  setDurationUnits((current) => ({ ...current, [exercise.slotId]: 'minutes' }))
+                  update({ duration_max: seconds })
+                }} />
             </label>
           </> : isCircuit ? null : <>
             <label className={`${LABEL} min-w-0 flex-1`}>Wdh. von
@@ -225,7 +275,7 @@ export function ExercisePages({ exercises, onChange, reveal }: {
               onChange={(event) => update({ name: event.target.value })} />
           </label>}
           {!cardio && !isCircuit && <label className={LABEL}>Erfassung
-            <select className={INPUT} value={exercise.tracking_type} onChange={(event) => update(trackingChanges(event.target.value as TrackingType))}>
+            <select className={INPUT} value={exercise.tracking_type} onChange={(event) => { clearSlotUnit(); update(trackingChanges(event.target.value as TrackingType)) }}>
               <option value="weight_reps">Gewicht + Wiederholungen</option>
               <option value="assisted_reps">Gewichtshilfe + Wiederholungen</option>
               <option value="reps">Nur Wiederholungen</option>

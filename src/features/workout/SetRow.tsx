@@ -219,14 +219,27 @@ export function SetRow(props: Props) {
         </span>}
 
         {tracking === 'duration' ? (
-          <><TimeWheelInput
-            className={`${inputClass} flex-1`}
-            aria-label={`${label} Dauer`}
-            valueSeconds={draft.duration.trim() && Number.isFinite(Number(draft.duration.replace(',', '.'))) ? Number(draft.duration.replace(',', '.')) * (unit === 'minutes' ? 60 : 1) : null}
-            placeholderSeconds={placeholder ? Number(placeholder.replace(',', '.')) * (unit === 'minutes' ? 60 : 1) : null}
-            disabled={gpsRunning}
-            onSecondsChange={seconds => change({ duration: seconds === null ? '' : String(seconds / (unit === 'minutes' ? 60 : 1)) })}
-          />
+          <>{unit === 'seconds' ? (
+            <input
+              className={`${inputClass} flex-1`}
+              aria-label={`${label} Dauer in Sekunden`}
+              inputMode="numeric"
+              enterKeyHint="done"
+              placeholder={placeholder}
+              disabled={gpsRunning}
+              value={draft.duration}
+              onChange={(event) => change({ duration: event.target.value })}
+            />
+          ) : (
+            <TimeWheelInput
+              className={`${inputClass} flex-1`}
+              aria-label={`${label} Dauer`}
+              valueSeconds={draft.duration.trim() && Number.isFinite(Number(draft.duration.replace(',', '.'))) ? Number(draft.duration.replace(',', '.')) * 60 : null}
+              placeholderSeconds={placeholder ? Number(placeholder.replace(',', '.')) * 60 : null}
+              disabled={gpsRunning}
+              onSecondsChange={seconds => change({ duration: seconds === null ? '' : String(seconds / 60) })}
+            />
+          )}
           {distanceEnabled && <DistanceWheelInput className={`${inputClass} flex-1`} aria-label={`${label} Strecke`}
             disabled={gpsRunning} placeholder="Strecke" valueKm={draft.distance?.trim() && Number.isFinite(distanceKm) ? distanceKm : null}
             onKilometersChange={kilometers => change({ distance: kilometers === null ? '' : String(distanceUnit === 'm' ? Math.round(kilometers * 1000) : kilometers) })} />}</>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { dayProgress } from '../../domain/dayProgress'
 import { countLoggedSets, formatRange, setKey, type SetValues } from '../../domain/sets'
-import { isCardioExercise } from '../../domain/cardio'
+import { durationUnitForTarget, isCardioExercise } from '../../domain/cardio'
 import { summarizeWorkout } from '../../domain/summary'
 import { estimateMinutes, formatElapsed } from '../../domain/motivation'
 import { StopwatchIcon, TrophyIcon } from '../../lib/icons'
@@ -271,7 +271,7 @@ export function DayView({ planDayId, userId, today, dayName, dayLabel, restSecon
         id: ex.id,
         name: ex.name,
         tracking_type: ex.tracking_type,
-        unit: entry.duration_min === null ? ('minutes' as const) : ('seconds' as const),
+        unit: ex.tracking_type === 'duration' && isCardioExercise(ex.name) ? 'minutes' : durationUnitForTarget(entry.duration_min),
       }
     }),
     todaySets: Object.entries(savedSets).map(([key, values]) => {
