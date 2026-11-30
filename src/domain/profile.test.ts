@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ExportRow } from './export'
-import { computeAthleteStats } from './profile'
+import { computeAthleteStats, normalizeDisplayName } from './profile'
 
 const sampleRows: ExportRow[] = [
   {
@@ -44,6 +44,19 @@ const sampleRows: ExportRow[] = [
     duration_seconds: null,
   },
 ]
+
+describe('normalizeDisplayName', () => {
+  it('trimmt den Namen und akzeptiert 1 bis 50 Zeichen', () => {
+    expect(normalizeDisplayName('  Lara König  ')).toBe('Lara König')
+    expect(normalizeDisplayName('A')).toBe('A')
+    expect(normalizeDisplayName('a'.repeat(50))).toBe('a'.repeat(50))
+  })
+
+  it('lehnt leere oder längere Namen ab', () => {
+    expect(normalizeDisplayName('   ')).toBeNull()
+    expect(normalizeDisplayName('a'.repeat(51))).toBeNull()
+  })
+})
 
 describe('computeAthleteStats', () => {
   it('berechnet Trainings, Sätze, Volumen, Wochenziel und persönliche Rekorde', () => {

@@ -2,7 +2,7 @@ import type { User } from '@supabase/supabase-js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import type { ExportRow } from '../../domain/export'
-import { computeAthleteStats } from '../../domain/profile'
+import { computeAthleteStats, normalizeDisplayName } from '../../domain/profile'
 import { formatWeight } from '../../domain/sets'
 import { CameraIcon, CheckIcon, ChevronLeftIcon, SearchIcon, SettingsIcon, TrophyIcon } from '../../lib/icons'
 import { CARD, NAV_BUTTON, PRIMARY_BUTTON, SECONDARY_BUTTON, SECTION_TITLE } from '../../lib/ui'
@@ -123,6 +123,7 @@ function ProfileView({
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Formularfelder für Profil-Bearbeitung
+  const [displayNameDraft, setDisplayNameDraft] = useState(profile.displayName)
   const [usernameDraft, setUsernameDraft] = useState(account?.username ?? '')
   const [bioDraft, setBioDraft] = useState(profile.bio)
   const [goalDraft, setGoalDraft] = useState<TrainingGoal>(profile.goal)
@@ -197,8 +198,14 @@ function ProfileView({
 
   async function handleSaveIdentity(event: React.FormEvent) {
     event.preventDefault()
+    const displayName = normalizeDisplayName(displayNameDraft)
+    if (!displayName) {
+      setError('Bitte einen Anzeigenamen mit 1–50 Zeichen eintragen.')
+      return
+    }
     const next: UserProfile = {
       ...profile,
+      displayName,
       bio: bioDraft.trim(),
       goal: goalDraft,
       weeklyTarget: Math.min(7, Math.max(1, weeklyDraft)),
@@ -225,6 +232,7 @@ function ProfileView({
   }
 
   function openEditor() {
+    setDisplayNameDraft(profile.displayName)
     setUsernameDraft(account?.username ?? '')
     setBioDraft(profile.bio)
     setGoalDraft(profile.goal)
@@ -274,6 +282,10 @@ function ProfileView({
     <section className={CARD} aria-labelledby="profile-settings-heading">
       <h2 id="profile-settings-heading" className={SECTION_TITLE}>Profil</h2>
       <form onSubmit={(event) => void handleSaveIdentity(event)} className="mt-3 space-y-3">
+            <label className="block text-sm font-medium text-foreground/85">Anzeigename
+              <input className={`${fieldClass} mt-1`} value={displayNameDraft} maxLength={50} required autoComplete="name"
+                onChange={event => setDisplayNameDraft(event.target.value)} />
+            </label>
             {account && <label className="block text-sm font-medium text-foreground/85">Benutzername
               <input className={`${fieldClass} mt-1`} value={usernameDraft} maxLength={40} autoCapitalize="none" autoCorrect="off" spellCheck={false}
                 onChange={event => setUsernameDraft(event.target.value)} placeholder="dein.benutzername" />

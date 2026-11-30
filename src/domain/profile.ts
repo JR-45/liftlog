@@ -17,6 +17,11 @@ export type AthleteStats = {
   personalRecords: PersonalRecord[]
 }
 
+export function normalizeDisplayName(input: string): string | null {
+  const name = input.trim()
+  return name.length >= 1 && name.length <= 50 ? name : null
+}
+
 /** Geschätztes 1RM nach Epley-Formel: Gewicht × (1 + Wdh. / 30). */
 function estimate1Rm(weightKg: number, reps: number): number {
   const cappedReps = Math.min(Math.max(reps, 1), 15)
