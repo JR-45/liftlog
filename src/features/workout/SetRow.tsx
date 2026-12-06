@@ -3,19 +3,24 @@ import { DistanceWheelInput } from '../../components/DistanceWheelInput'
 import { useEffect, useState } from 'react'
 import {
   type DurationUnit,
+  formatWeight,
   parseSetDraft,
   type SetDraft,
   type SetValues,
+  stepWeightInput,
   type TrackingType,
   usesWeight,
 } from '../../domain/sets'
-import { CheckIcon } from '../../lib/icons'
+import { CheckIcon, MinusIcon, PlusIcon } from '../../lib/icons'
 import { formatPace, formatSpeed } from '../../domain/cardio'
 import { GpsTracker } from './GpsTracker'
 import { removeDraft, writeDraft } from './drafts'
 
 const inputClass =
-  'h-11 w-full min-w-0 rounded-xl border border-transparent bg-control px-1 text-center text-base font-medium tabular-nums text-foreground outline-none transition-colors placeholder:text-muted/60 focus:border-neon focus:bg-control-hover'
+  'h-11 min-w-0 rounded-xl border border-transparent bg-control px-1 text-center text-base font-medium tabular-nums text-foreground outline-none transition-colors placeholder:text-muted/60 focus:border-neon focus:bg-control-hover'
+const stepButtonClass =
+  'flex h-11 w-11 shrink-0 items-center justify-center text-muted transition-colors hover:bg-control-hover hover:text-foreground active:scale-95 disabled:opacity-50'
+export const WEIGHTED_REPS_WIDTH = 'w-11 shrink-0 min-[380px]:w-16 sm:w-24'
 type Props = {
   label: string
   rowNumber: number
@@ -30,6 +35,7 @@ type Props = {
   gpsEnabled?: boolean
   metricMode?: 'pace' | 'speed'
   workingWeight: number | null
+  weightStep: number
   saved: SetValues | null
   initialDraft: SetDraft | null
   /** Wert vom letzten Training als Orientierung. Er wird nicht gespeichert. */
@@ -70,6 +76,7 @@ export function SetRow(props: Props) {
     gpsEnabled = false,
     metricMode = 'pace',
     workingWeight,
+    weightStep,
     saved,
     initialDraft,
     placeholder,
@@ -100,7 +107,11 @@ export function SetRow(props: Props) {
 
   const workingWeightText = workingWeight === null ? '' : String(workingWeight).replace('.', ',')
   const shownWeight = draft.weight ?? workingWeightText
-  const weightName = tracking === 'assisted_reps' ? 'Gewichtshilfe' : 'Gewicht'
+  const assisted = tracking === 'assisted_reps'
+  const weightName = assisted ? 'Gewichtshilfe' : 'Gewicht'
+  const stepLabel = formatWeight(weightStep)
+  const decreaseLabel = `${label} ${weightName} um ${stepLabel} ${assisted ? 'erhöhen' : 'verringern'}`
+  const increaseLabel = `${label} ${weightName} um ${stepLabel} ${assisted ? 'verringern' : 'erhöhen'}`
 
   const [followedRequest, setFollowedRequest] = useState(resetRequest)
   if (followedRequest !== resetRequest) {
@@ -126,6 +137,12 @@ export function SetRow(props: Props) {
     setDirty(true)
     setError(null)
     onEdit()
+  }
+
+  function handleStepWeight(direction: 1 | -1) {
+    const next = stepWeightInput(shownWeight, weightStep, direction, tracking)
+    if (next === null || next === shownWeight) return
+    change({ weight: next })
   }
 
   /** Nimmt den Haken zurück. Die Werte bleiben stehen, damit ein weiterer Tipp sie wieder speichert. */
@@ -246,17 +263,37 @@ export function SetRow(props: Props) {
         ) : (
           <>
             {usesWeight(tracking) && (
-              <input
-                className={`${inputClass} flex-1`}
-                aria-label={`${label} ${weightName} in kg`}
-                inputMode="decimal"
-                enterKeyHint="done"
-                value={shownWeight}
-                onChange={(event) => change({ weight: event.target.value })}
-              />
+              <div className="flex min-w-0 flex-1 items-center rounded-xl bg-control ring-1 ring-inset ring-transparent transition-colors has-[input:focus]:bg-control-hover has-[input:focus]:ring-neon">
+                <button
+                  className={`${stepButtonClass} rounded-l-xl border-r border-line/[0.08]`}
+                  type="button"
+                  aria-label={decreaseLabel}
+                  disabled={busy}
+                  onClick={() => handleStepWeight(-1)}
+                >
+                  <MinusIcon className="h-4 w-4" />
+                </button>
+                <input
+                  className="h-11 w-full min-w-0 bg-transparent px-0 text-center text-base font-medium tabular-nums text-foreground outline-none placeholder:text-muted/60"
+                  aria-label={`${label} ${weightName} in kg`}
+                  inputMode="decimal"
+                  enterKeyHint="done"
+                  value={shownWeight}
+                  onChange={(event) => change({ weight: event.target.value })}
+                />
+                <button
+                  className={`${stepButtonClass} rounded-r-xl border-l border-line/[0.08]`}
+                  type="button"
+                  aria-label={increaseLabel}
+                  disabled={busy}
+                  onClick={() => handleStepWeight(1)}
+                >
+                  <PlusIcon className="h-4 w-4" />
+                </button>
+              </div>
             )}
             {roundReps === undefined ? <input
-              className={`${inputClass} flex-1`}
+              className={`${inputClass} ${usesWeight(tracking) ? WEIGHTED_REPS_WIDTH : 'flex-1'}`}
               aria-label={`${label} Wiederholungen`}
               inputMode="numeric"
               enterKeyHint="done"

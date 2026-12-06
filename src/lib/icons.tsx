@@ -96,6 +96,14 @@ export function PlusIcon({ className }: IconProps) {
   )
 }
 
+export function MinusIcon({ className }: IconProps) {
+  return (
+    <SvgIcon className={className}>
+      <path d="M5 12h14" />
+    </SvgIcon>
+  )
+}
+
 export function TrainingIcon({ className }: IconProps) {
   return (
     <SvgIcon className={className}>
