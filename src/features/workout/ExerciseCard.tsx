@@ -28,7 +28,7 @@ import {
 import { CheckIcon, ChevronRightIcon, PlayIcon, SettingsIcon } from '../../lib/icons'
 import { readDraft, removeDraft } from './drafts'
 import { DoneStamp } from '../../components/DoneStamp'
-import { SetRow } from './SetRow'
+import { SetRow, WEIGHTED_REPS_WIDTH } from './SetRow'
 import { circuitSteps, circuitTarget, formatRounds, formatStepTarget, roundReps } from '../../domain/circuit'
 import { findExerciseGuide } from '../../domain/exerciseGuides'
 import { ExerciseGuideView } from './ExerciseGuideView'
@@ -566,7 +566,7 @@ export function ExerciseCard(props: Props) {
         ) : (
           <>
             {weighted && <span className="flex-1">{assisted ? 'Hilfe (kg)' : 'kg'}</span>}
-            <span className="flex-1">Wdh.</span>
+            <span className={weighted ? WEIGHTED_REPS_WIDTH : 'flex-1'}>Wdh.</span>
           </>
         )}
         <span className="w-11 shrink-0" />
@@ -600,6 +600,7 @@ export function ExerciseCard(props: Props) {
               tracking={isCircuit ? 'reps' : exercise.tracking_type}
               unit={unit}
               workingWeight={exercise.current_weight_kg}
+              weightStep={exercise.weight_step_kg}
               saved={savedSets[setKey(activeId, setNumber)] ?? null}
               initialDraft={readDraft(userId, today, activeId, setNumber)}
               placeholder={String(placeholderValue).replace('.', ',')}

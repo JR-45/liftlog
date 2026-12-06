@@ -11,6 +11,7 @@ import {
   setKey,
   type SetValues,
   stepWeight,
+  stepWeightInput,
 } from './sets'
 
 const draft = (changes: Partial<{ weight: string; reps: string; duration: string }>) => ({
@@ -38,6 +39,49 @@ describe('stepWeight', () => {
 
   it('vermeidet Rundungsfehler', () => {
     expect(stepWeight(0.1, 0.2, 1)).toBe(0.3)
+  })
+})
+
+describe('stepWeightInput', () => {
+  it('erhöht und senkt ein normales Gewicht mit Komma-Formatierung', () => {
+    expect(stepWeightInput('60', 2.5, 1, 'weight_reps')).toBe('62,5')
+    expect(stepWeightInput('60', 2.5, -1, 'weight_reps')).toBe('57,5')
+    expect(stepWeightInput('27,5', 1.25, 1, 'weight_reps')).toBe('28,75')
+    expect(stepWeightInput('27.5', 2.5, 1, 'weight_reps')).toBe('30')
+  })
+
+  it('kehrt die Richtung bei Gewichtshilfe um', () => {
+    expect(stepWeightInput('30', 2.5, 1, 'assisted_reps')).toBe('27,5')
+    expect(stepWeightInput('30', 2.5, -1, 'assisted_reps')).toBe('32,5')
+  })
+
+  it('begrenzt zwischen 0 kg und 9999,99 kg', () => {
+    expect(stepWeightInput('1', 2.5, -1, 'weight_reps')).toBe('0')
+    expect(stepWeightInput('0', 2.5, -1, 'weight_reps')).toBe('0')
+    expect(stepWeightInput('1', 2.5, 1, 'assisted_reps')).toBe('0')
+    expect(stepWeightInput('9999', 2.5, 1, 'weight_reps')).toBe('9999,99')
+    expect(stepWeightInput('9999,99', 2.5, 1, 'weight_reps')).toBe('9999,99')
+    expect(stepWeightInput('9999', 2.5, -1, 'assisted_reps')).toBe('9999,99')
+  })
+
+  it('startet bei leerer Eingabe nur in steigender Richtung mit einer Schrittweite', () => {
+    expect(stepWeightInput('', 2.5, 1, 'weight_reps')).toBe('2,5')
+    expect(stepWeightInput('  ', 2.5, 1, 'weight_reps')).toBe('2,5')
+    expect(stepWeightInput('', 2.5, -1, 'weight_reps')).toBeNull()
+    expect(stepWeightInput('', 2.5, -1, 'assisted_reps')).toBe('2,5')
+    expect(stepWeightInput('', 2.5, 1, 'assisted_reps')).toBeNull()
+  })
+
+  it.each(['abc', '-5', '10000'])('ignoriert ungültige Eingabe "%s"', (input) => {
+    expect(stepWeightInput(input, 2.5, 1, 'weight_reps')).toBeNull()
+    expect(stepWeightInput(input, 2.5, -1, 'weight_reps')).toBeNull()
+  })
+
+  it('ignoriert ungültige Schrittweiten und gewichtslose Erfassungsarten', () => {
+    expect(stepWeightInput('60', 0, 1, 'weight_reps')).toBeNull()
+    expect(stepWeightInput('60', -2.5, 1, 'weight_reps')).toBeNull()
+    expect(stepWeightInput('60', 2.5, 1, 'reps')).toBeNull()
+    expect(stepWeightInput('60', 2.5, 1, 'duration')).toBeNull()
   })
 })
 

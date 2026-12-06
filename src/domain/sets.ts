@@ -118,6 +118,26 @@ export function stepWeight(current: number | null, step: number, direction: 1 | 
   return Math.max(0, Math.round((current + direction * step) * 100) / 100)
 }
 
+/**
+ * Ändert eine Gewichtseingabe um eine Schrittweite und formatiert sie mit Komma.
+ * Bei Gewichtshilfe kehrt sich die Richtung um (+ = schwerer = weniger Hilfe).
+ */
+export function stepWeightInput(
+  input: string,
+  step: number,
+  direction: 1 | -1,
+  tracking: TrackingType = 'weight_reps',
+): string | null {
+  if (!usesWeight(tracking) || !Number.isFinite(step) || step <= 0) return null
+  const trimmed = input.trim()
+  const current = trimmed === '' ? null : parseWeightInput(trimmed)
+  if (trimmed !== '' && current === null) return null
+  const effectiveDirection: 1 | -1 = tracking === 'assisted_reps' ? (direction === 1 ? -1 : 1) : direction
+  const next = stepWeight(current, step, effectiveDirection)
+  if (next === null) return null
+  return formatNumber(Math.min(MAX_WEIGHT_KG, next))
+}
+
 /** Liest eine Schrittweite. Die Datenbank erlaubt mehr als 0 und höchstens 99,99 kg. */
 export function parseWeightStep(input: string): number | null {
   if (input.trim() === '') return null
